@@ -203,12 +203,26 @@ function allRecipients(item) {
   return Promise.all([getRecipients(item.to), getRecipients(item.cc), getRecipients(item.bcc)]);
 }
 
+// Shows a small bar at the top of the compose window so the sender can see Send Check is active.
+// It is not part of the email body, so recipients never see it.
+var RUNNING_KEY = "sendCheckRunning";
+function showRunningNotice(item) {
+  try {
+    item.notificationMessages.replaceAsync(RUNNING_KEY, {
+      type: Office.MailboxEnums.ItemNotificationMessageType.InformationalMessage,
+      message: "Send Check is running: recipients and attachments will be checked when you click Send.",
+      icon: "Icon.16x16", persistent: true
+    }, function () {});
+  } catch (e) {}
+}
+
 function onNewComposeHandler(event) {
   var finished = false;
   function done() { if (!finished) { finished = true; try { event.completed(); } catch (e) {} } }
   setTimeout(done, 4000);
   try {
     var item = Office.context.mailbox.item;
+    showRunningNotice(item);
     // A reply/reply-all already has a conversation and starts with recipients.
     // A new email has no conversation yet; a forward starts with no recipients.
     if (!item.sessionData || !item.sessionData.setAsync) { done(); return; }
