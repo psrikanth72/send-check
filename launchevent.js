@@ -284,6 +284,7 @@ function onRecipientsChangedHandler(event) {
   setTimeout(done, 4000);
   try {
     var item = Office.context.mailbox.item;
+    showRunningNotice(item); // brings the bar back if the user dismissed it
     var dom = myDomain();
     Promise.all([getOriginalRecipients(item), getIsForward(item), getFlag(item, NEW_KEY)]).then(function (st) {
       var orig = st[0], isForward = st[1], isNew = st[2];
